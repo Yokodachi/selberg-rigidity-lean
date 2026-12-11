@@ -1,4 +1,4 @@
-import SelbergRigidity
+import SelbergClass
 
 /-! Inspect the dependencies reported by the Lean kernel for each public theorem. -/
 #print axioms SelbergRigidity.rigidity_of_unit_circle
@@ -33,3 +33,68 @@ import SelbergRigidity
 #print axioms SelbergRigidity.small_witness
 #print axioms SelbergRigidity.small_witness_minimal
 #print axioms SelbergRigidity.standard_iff_shift_halfPlane
+
+/-! Concrete family, analytic bridge, and explicit Selberg axioms. -/
+#print axioms SelbergRigidity.act_conjugate_twice
+#print axioms SelbergRigidity.conjugate_shift
+#print axioms SelbergRigidity.minimalShifts
+#print axioms SelbergRigidity.shift_mem_minimalShifts
+#print axioms SelbergRigidity.minimalShifts_conjugate
+#print axioms SelbergRigidity.minimalShifts_least
+#print axioms SelbergRigidity.minimalShifts_converges
+#print axioms SelbergRigidity.minimalShifts_family
+#print axioms SelbergRigidity.testCharacter_exists
+#print axioms SelbergRigidity.testCharacter
+#print axioms SelbergRigidity.testCharacter_primitive
+#print axioms SelbergRigidity.testCharacter_nonprincipal
+#print axioms SelbergRigidity.dirichletShiftFamily
+#print axioms SelbergRigidity.dirichlet_four_conditions
+#print axioms SelbergRigidity.dirichlet_stabilizer
+#print axioms SelbergRigidity.shiftFamily_of_testCharacter
+#print axioms SelbergRigidity.shift_eq_mul_cpow
+#print axioms SelbergRigidity.shift_term
+#print axioms SelbergRigidity.LSeries_shift
+#print axioms SelbergRigidity.shiftedLFunction
+#print axioms SelbergRigidity.shiftedLFunction_eq_LSeries
+#print axioms SelbergRigidity.shiftedLFunction_entire
+#print axioms SelbergRigidity.shift_ramanujan
+#print axioms SelbergRigidity.shift_one
+#print axioms SelbergRigidity.shiftedLFunction_eulerProduct
+#print axioms SelbergRigidity.shiftedCompletedLFunction
+#print axioms SelbergRigidity.shiftedCompletedLFunction_entire
+#print axioms SelbergRigidity.shiftedCompletedLFunction_one_sub
+#print axioms SelbergRigidity.shiftedLFunction_eq_completed_div_gammaFactor
+#print axioms SelbergRigidity.reflect
+#print axioms SelbergRigidity.reflect_reflect
+#print axioms SelbergRigidity.reflect_differentiable
+#print axioms SelbergRigidity.FiniteOrder
+#print axioms SelbergRigidity.FiniteOrder.reflect
+#print axioms SelbergRigidity.FiniteOrder.translate
+#print axioms SelbergRigidity.term_conjugate
+#print axioms SelbergRigidity.LSeries_conjugate
+#print axioms SelbergRigidity.LSeriesSummable_conjugate_iff
+#print axioms SelbergRigidity.SelbergGammaData.inverseFactor
+#print axioms SelbergRigidity.SelbergGammaData.factor
+#print axioms SelbergRigidity.SelbergGammaData.inverseFactor_eq
+#print axioms SelbergRigidity.SelbergGammaData.functionalEquation_iff
+#print axioms SelbergRigidity.SelbergGammaData.conjugate
+#print axioms SelbergRigidity.SelbergGammaData.inverseFactor_conjugate
+#print axioms SelbergRigidity.SelbergFunctionalEquation
+#print axioms SelbergRigidity.SelbergFunctionalEquation.reflect
+#print axioms SelbergRigidity.RamanujanBound
+#print axioms SelbergRigidity.SelbergEulerProduct
+#print axioms SelbergRigidity.ExtendedSelbergClass
+#print axioms SelbergRigidity.SelbergClass
+#print axioms SelbergRigidity.selberg_subset_extended
+#print axioms SelbergRigidity.SelbergCore.conjugate
+#print axioms SelbergRigidity.RamanujanBound.conjugate
+#print axioms SelbergRigidity.SelbergEulerProduct.conjugate
+#print axioms SelbergRigidity.extendedSelberg_conjugate
+#print axioms SelbergRigidity.selberg_conjugate
+#print axioms SelbergRigidity.selbergShiftFamily
+#print axioms SelbergRigidity.extendedSelbergShiftFamily
+#print axioms SelbergRigidity.selberg_stabilizer
+#print axioms SelbergRigidity.dirichlet_shift_mem_selberg_of
+#print axioms SelbergRigidity.dirichlet_shift_mem_extended_of
+#print axioms SelbergRigidity.selberg_four_conditions_of_dirichlet
+#print axioms SelbergRigidity.extendedSelberg_four_conditions_of_dirichlet
