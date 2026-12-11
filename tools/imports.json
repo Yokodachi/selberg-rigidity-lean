@@ -1,0 +1,26 @@
+{
+  "lean": "4.19.0",
+  "mathlib": "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+  "fixed": [
+    "Mathlib.NumberTheory.PrimesCongruentOne",
+    "Mathlib.NumberTheory.LSeries.Basic",
+    "Mathlib.NumberTheory.DirichletCharacter.Bounds"
+  ],
+  "candidates": [
+    "Mathlib.Analysis.Complex.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Complex.Arg",
+    "Mathlib.Data.Real.CompleteField",
+    "Mathlib.NumberTheory.Divisors",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.Positivity"
+  ],
+  "retained": [
+    "Mathlib.Data.Real.CompleteField"
+  ],
+  "removed": 6,
+  "upper": 6,
+  "gap": 0,
+  "kernelChecks": 5,
+  "flareEvaluations": 7
+}
