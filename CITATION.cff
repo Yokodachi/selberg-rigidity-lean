@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite this revision when referring to the Lean formalization."
+title: "Selberg class rigidity in Lean 4"
+type: software
+authors:
+  - family-names: Julien
+    given-names: Sylvain
+repository-code: "https://github.com/Yokodachi/selberg-rigidity-lean"
+commit: "e7fc62285bbc5ddeee59e78e799bc27ae46c4598"
+url: "https://github.com/Yokodachi/selberg-rigidity-lean/tree/e7fc62285bbc5ddeee59e78e799bc27ae46c4598"
+abstract: >-
+  Lean 4 formalization of coefficientwise rigidity for the classical and
+  extended Selberg classes. The proof uses vertical shifts of a Dirichlet
+  L-function modulo 3 and a geometric subseries at powers of 2.
+keywords:
+  - Lean 4
+  - mathlib
+  - formal mathematics
+  - analytic number theory
+  - Selberg class
+  - Dirichlet L-functions
+  - field automorphisms
