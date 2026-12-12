@@ -4,7 +4,16 @@ Formalisation Lean 4 des résultats de Sylvain Julien sur la rigidité des trans
 
 ## Résultat central
 
-Pour un morphisme d’anneaux unitaire de ℂ dans ℂ, Lean démontre l’équivalence entre les conditions (a) et (d) du théorème 3.1. La première signifie que le morphisme est l’identité ou la conjugaison. La seconde porte sur la convergence absolue, dans un même demi-plan, des séries obtenues en appliquant ce morphisme aux coefficients de toutes les translations verticales d’une fonction L de Dirichlet primitive non principale. Les termes, la convergence, les caractères et les nombres complexes sont ceux de mathlib. Le théorème se nomme `standard_iff_shift_halfPlane`. Il vaut en particulier pour tout automorphisme de corps de ℂ.
+Pour chacune des deux classes de Selberg définies dans [SelbergClass.lean](SelbergClass.lean), un endomorphisme unitaire de ℂ préserve la classe coefficient par coefficient si et seulement s’il est l’identité ou la conjugaison complexe. Aucune hypothèse de continuité du morphisme n’intervient.
+
+Les théorèmes de [SelbergUnconditional.lean](SelbergUnconditional.lean) prennent pour unique argument le morphisme ou l’automorphisme considéré.
+
+| Classe | Équivalence des quatre conditions | Stabilisateur |
+| --- | --- | --- |
+| Classique | `selberg_four_conditions` | `selberg_stabilizer_unconditional` |
+| Étendue | `extendedSelberg_four_conditions` | `extendedSelberg_stabilizer` |
+
+Les quatre conditions expriment (a) le caractère standard du morphisme, (b) la préservation de la classe, (c) l’existence d’un demi-plan commun de convergence absolue pour toutes les séries transformées de la classe et (d) l’existence d’un tel demi-plan pour toutes les translations verticales d’une même fonction L de Dirichlet primitive non principale.
 
 La preuve de (d) vers (a) utilise la sous-série aux puissances d’un premier, la convergence d’une série géométrique et l’argument complexe. Une borne uniforme sur l’image du cercle, appliquée aux puissances d’un point et de son inverse, impose la norme 1. Pour démontrer le lemme 3.2, on considère ensuite (x+i)/(x−i) pour x réel. Sa norme est 1. Les distances aux points i et −i montrent que l’image de x est réelle. L’unicité de l’endomorphisme de ℝ détermine alors les deux possibilités sur ℂ.
 
@@ -18,15 +27,17 @@ La preuve de (d) vers (a) utilise la sous-série aux puissances d’un premier, 
 | Proposition 5.1 et définition 5.2 | Formules coefficientielles pour les poids pairs et impairs, signe de la racine carrée et multiplicativité. Les motifs de signes de type caractère forment un ensemble dénombrable, et leur complément est indénombrable. |
 | Section 6.1 | L’identité locale reliant produit tensoriel et produit des sommes de puissances de paramètres de Satake est démontrée pour deux familles finies. |
 
-## Raccord analytique vérifié le 11 décembre 2026
+## Les trois preuves analytiques du 12 décembre 2026
 
-`DirichletShiftFamily.lean` construit **une instance concrète sans hypothèse analytique restante** : `dirichletShiftFamily`. Son caractère test est primitif non principal modulo 3, avec le premier de test 2. La famille est la plus petite famille stable par conjugaison contenant toutes les translations de ce caractère. `dirichlet_four_conditions` et `dirichlet_stabilizer` sont donc des applications inconditionnelles du noyau abstrait.
+Le caractère test χ₃ est le caractère non principal modulo 3. Pour tout réel t, `testCharacter_mem_selberg` établit l’appartenance des coefficients de L(s+it,χ₃) à la classe classique. Les trois arguments analytiques des anciens théorèmes conditionnels sont désormais fournis par des preuves.
 
-`DirichletShiftAnalysis.lean` identifie les séries translatées aux fonctions L de mathlib et démontre leur continuation entière, la borne de Ramanujan, le produit eulérien et l’équation fonctionnelle translatée dans la normalisation de mathlib.
+| Argument | Théorème Lean | Contenu |
+| --- | --- | --- |
+| `hgrowth` | [`testCharacter_finiteOrder`](DirichletGrowth.lean) | Borne globale exp(C(1 + ‖s‖)²) avec C > 0 |
+| `hfe` | [`testCharacter_functionalEquation`](DirichletSelbergFE.lean) | Normalisation gamma de Selberg pour tout t réel |
+| `heuler` | [`testCharacter_eulerProduct`](SelbergUnconditional.lean) | [Série logarithmique](DirichletSelbergEuler.lean) absolument convergente sur Re(s) > 1 avec θ = 0 |
 
-`SelbergClass.lean` donne les axiomes explicites des classes classique et étendue, y compris l’ordre fini et le produit eulérien logarithmique pour la classe classique. Leur stabilité par conjugaison est démontrée. Le transfert final à Selberg est **encore conditionnel** : `selberg_four_conditions_of_dirichlet` demande une borne d’ordre fini pour la fonction test non translatée, l’équation fonctionnelle dans la normalisation de Selberg pour ses translations, et le développement logarithmique du produit eulérien. Pour la classe étendue, les deux premières obligations suffisent. Ces obligations ne sont ni des axiomes globaux ni des `sorry` : ce sont des arguments explicites des théorèmes conditionnels.
-
-Le [bilan détaillé](docs/SelbergBridge.md) indique les déclarations de mathlib utilisées, les preuves compilées, les conventions analytiques et les obligations résiduelles. L’inclusion complète des fonctions de test dans la classe de Selberg n’est pas encore revendiquée.
+Le [détail des preuves](docs/SelbergBridge.md) explique le passage d’une famille test à chaque classe et les conventions à examiner lors d’une relecture indépendante. Les quatre fichiers Lean du commit `b995146` restent inchangés.
 
 **Autres limites.** L’identification du groupe cyclotomique à Gal(ℚᵃᵇ/ℚ) puis à ℤ̂ˣ, la réalisation de chaque motif de signes par Kummer, les entrées modulaires de Deligne et Shimura, ainsi que les prolongements de la section 6 ne sont pas démontrés ici. La question 5.4 reste ouverte dans le manuscrit.
 
@@ -35,16 +46,14 @@ Le [bilan détaillé](docs/SelbergBridge.md) indique les déclarations de mathli
 Avec Elan et Git installés, place-toi dans le dépôt et exécute les commandes suivantes. Le premier lancement utilise Internet pour le compilateur et les dépendances. Lean est fixé à la version 4.19.0 et le manifeste fixe les révisions de mathlib et de ses dépendances.
 
 ```sh
-lake exe cache get Mathlib/NumberTheory/PrimesCongruentOne.lean Mathlib/NumberTheory/LSeries/DirichletContinuation.lean Mathlib/NumberTheory/DirichletCharacter/Bounds.lean Mathlib/Data/Real/CompleteField.lean
+lake exe cache get Mathlib.NumberTheory.PrimesCongruentOne Mathlib.NumberTheory.LSeries.DirichletContinuation Mathlib.NumberTheory.DirichletCharacter.Bounds Mathlib.Data.Real.CompleteField Mathlib.NumberTheory.MulChar.Lemmas Mathlib.Analysis.SpecialFunctions.Complex.LogBounds Mathlib.Analysis.Complex.LocallyUniformLimit
 lake build
-lake env lean -DwarningAsError=true SelbergRigidity.lean
-lake env lean -DwarningAsError=true DirichletShiftFamily.lean
-lake env lean -DwarningAsError=true DirichletShiftAnalysis.lean
-lake env lean -DwarningAsError=true SelbergClass.lean
-lake env lean tools/Audit.lean
+lake env lean -DwarningAsError=true tools/Audit.lean
 ```
 
-Le dernier contrôle affiche les axiomes transitifs de chaque théorème public.
+Pour recompiler également chacun des dix modules avec les avertissements traités comme des erreurs, exécute `bash tools/check.sh` après téléchargement du cache. Ce script inclut la construction et l’audit.
+
+[`tools/Audit.lean`](tools/Audit.lean) vérifie sept signatures et contrôle les dépendances transitives de 155 déclarations. Une dépendance axiomatique autre que `propext`, `Classical.choice` ou `Quot.sound` fait échouer le contrôle.
 
 ## Rôle de FLARE
 

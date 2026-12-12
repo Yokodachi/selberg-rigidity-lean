@@ -1,19 +1,22 @@
 # De la famille test à la classe de Selberg
 
-État vérifié le 11 décembre 2026. Base GitHub : `1987c15bd459feb399d67a1a5d18a4452f439dd1`.
-Lean 4.19.0 ; mathlib `c44e0c8ee63ca166450922a373c7409c5d26b00b`.
+Vérification du 12 décembre 2026 avec Lean 4.19.0 et mathlib
+`c44e0c8ee63ca166450922a373c7409c5d26b00b`.
 
-## Résultat et limite
+## Énoncés obtenus
 
-L'interface `ShiftFamily` a maintenant une instance concrète inconditionnelle.
-Les classes de Selberg classique et étendue sont définies par leurs axiomes
-analytiques et leur stabilité par conjugaison est démontrée. **L'inclusion de la
-famille test dans ces classes reste conditionnelle.** Aucun résultat de ce
-changement ne prétend avoir achevé cette inclusion.
+Dans [SelbergUnconditional.lean](../SelbergUnconditional.lean), les théorèmes
+`selberg_four_conditions` et `extendedSelberg_four_conditions` prennent pour
+seul argument un endomorphisme unitaire de ℂ. Pour chaque classe, la préservation
+coefficient par coefficient équivaut à être l’identité ou la conjugaison complexe.
+Les deux résultats sur le stabilisateur s’appellent `selberg_stabilizer_unconditional`
+et `extendedSelberg_stabilizer`.
 
-Les théorèmes conditionnels sont eux-mêmes compilés. Cela vérifie l'implication
-à partir de leurs hypothèses ; cela ne vérifie pas ces hypothèses. Aucun énoncé
-expérimental n'est introduit comme axiome.
+La définition des deux classes et les anciens théorèmes conditionnels restent
+ceux du commit `b995146`. Les preuves ci-dessous fournissent chacun des trois
+arguments de `selberg_four_conditions_of_dirichlet`. Pour la classe étendue,
+`extendedSelberg_four_conditions_of_dirichlet` utilise seulement l’ordre fini
+et l’équation fonctionnelle.
 
 ## Famille minimale : preuve achevée
 
@@ -29,11 +32,10 @@ principaux modulo 3 ; son existence et ses propriétés sont prouvées. Le premi
 analytique. `dirichlet_four_conditions` et `dirichlet_stabilizer` n'ont plus de
 paramètre `ShiftFamily` à fournir.
 
-Le résultat de FLARE déjà présent dans le dépôt, (q,p)=(3,2), est réutilisé.
-`node tools/witness.mjs` a reproduit le produit minimal 6, avec 21 évaluations
-et un écart de certification nul. Sa validité et sa minimalité globale restent
-vérifiées séparément par Lean. FLARE n'est pas présenté comme une preuve des
-obligations analytiques restantes.
+Le choix (q,p) = (3,2) et sa minimalité sont démontrés séparément dans Lean.
+La rigidité requiert une seule famille test. On n’applique aucune règle de
+stabilité générale par translation verticale à une classe contenant des fonctions
+ayant un pôle en 1.
 
 ## Correspondance avec mathlib
 
@@ -93,44 +95,90 @@ Selberg dans mathlib : aucune définition de la classe n'a été trouvée dans l
 révision utilisée. Les théorèmes portent sur les définitions explicites de ce
 dépôt ; une revue mathématique de leur fidélité reste utile.
 
-## Obligations analytiques résiduelles
+## Preuves des trois arguments
 
-`selberg_four_conditions_of_dirichlet` réduit l'application aux trois arguments
-ci-dessous. `extendedSelberg_four_conditions_of_dirichlet` n'utilise que les deux
-premiers.
+### Équation fonctionnelle
 
-| Argument Lean | Contenu exact à démontrer | Limite de ce qui compile déjà |
-| --- | --- | --- |
-| `hgrowth : FiniteOrder testCharacter.LFunction` | Une majoration globale de croissance pour L(s,χ₃). La translation de cette borne est déjà prouvée. | La continuation entière ne donne pas l'ordre fini. Aucun théorème prêt à l'emploi pour cette borne n'a été trouvé dans les modules LSeries de la révision fixée. |
-| `hfe : ∀ t, SelbergFunctionalEquation (shiftedLFunction testCharacter t)` | Convertir l'équation native de mathlib en les données gamma de Selberg : conjugaison de la fonction duale, normalisation du conducteur et des facteurs π, norme 1 du nombre racine. | `shiftedCompletedLFunction_one_sub` est prouvé mais n'a pas encore le type de cet argument. |
-| `heuler : ∀ t, SelbergEulerProduct (shift testCharacter t) (shiftedLFunction testCharacter t)` | Construire b(p^k)=χ₃(p)^k p^(−ikt)/k, nul ailleurs ; prouver support, borne avec θ=0, sommabilité et identité exponentielle. | Un `HasProd` des facteurs locaux ne construit pas encore la série logarithmique indexée par les entiers. |
+[`DirichletSelbergFE.lean`](../DirichletSelbergFE.lean) donne une construction
+générale pour un caractère primitif non principal de conducteur q et de parité a.
+Pour la translation s ↦ s+it, les données de rang un sont
 
-La normalisation gamma attendue est r=1, λ=1/2, μ=(a+it)/2, Q=√(3/π), où a est
-la parité du caractère. Si ε est son nombre racine, le nombre racine translaté
-pour cette normalisation est ε Q^(−2it). Ces paramètres sont une piste pour
-`hfe`, **pas des données certifiées par le code actuel**. Le signe opposé −t du
-côté dual est en revanche vérifié dans le théorème natif translaté.
+$$
+Q=\sqrt{q/\pi}, \qquad \lambda=1/2, \qquad
+\mu=(a+it)/2, \qquad \omega=\varepsilon_\chi Q^{-2it}.
+$$
 
-Pour `heuler`, mathlib fournit aussi `DirichletCharacter.LSeries_eulerProduct_exp_log`,
-exprimé comme exponentielle d'une somme de logarithmes sur les nombres premiers.
-Il reste à développer les logarithmes locaux et à réindexer la double somme
-par les puissances de premiers, avec justification de la sommabilité absolue.
+La preuve identifie la complétée duale par prolongement analytique.
+L’involution fonctionnelle appliquée deux fois au point 2, où la complétée
+est non nulle, donne la norme 1 du nombre racine. Le facteur du conducteur
+est incorporé dans la complétée avant traduction. `DirichletFE.reciprocal_fe`
+vaut en tout point, y compris aux pôles gamma. La preuve utilise les facteurs
+réciproques et `DirichletFE.at_gamma_pole` vérifie les annulations correspondantes.
+Pour χ₃, le lemme `testCharacter_odd` donne a = 1 et
+`testCharacter_functionalEquation` fournit exactement `hfe`.
 
-L'inclusion visée concerne uniquement les translations d'une fonction L
-primitive non principale. On ne suppose pas que toute la classe de Selberg est
-stable par translation verticale : un pôle en 1 serait déplacé.
+### Produit eulérien logarithmique
 
-## Vérification
+[`DirichletSelbergEuler.lean`](../DirichletSelbergEuler.lean) traite tout
+caractère de Dirichlet de module positif. Pour un premier p et un entier k ≥ 1,
+on pose
 
-Les quatre modules du projet sont inclus dans `lake build`. Les commandes
-complètes sont dans le README. Les modules sont aussi vérifiés avec
-`-DwarningAsError=true`. `tools/Audit.lean` inspecte les axiomes transitifs des
-déclarations publiques, y compris les instances concrètes et les théorèmes
-conditionnels.
+$$
+b(p^k)=\frac{(\chi(p)p^{-it})^k}{k}
+$$
 
-Les seules dépendances axiomatiques admises par le contrôle sont celles
-standards de Lean : `propext`, `Classical.choice` et `Quot.sound`.
-Il n'y a pas de `sorry`, `admit`, `sorryAx` ou axiome analytique ajouté.
+et b(n) = 0 ailleurs. L’injectivité de (p,j) ↦ p^(j+1) rend cette définition
+univoque. La borne |b(n)| ≤ 1 donne θ = 0 et la convergence absolue pour
+Re(s) > 1 avant tout échange de sommes. Le développement local de −log(1−z)
+est utilisé avec |z| ≤ 1/2. Le terme d’indice zéro de la série de mathlib est
+nul selon la convention de division de Lean. La preuve l’écarte explicitement,
+puis réindexe les termes restants et utilise le produit eulérien de mathlib.
+Le théorème `testCharacter_eulerProduct` spécialise `dirichlet_shift_euler` à χ₃.
 
-La compilation ne constitue ni une évaluation indépendante de l'article,
-ni une preuve des trois arguments encore demandés par l'application classique.
+### Ordre fini
+
+Dans [`DirichletRight.lean`](../DirichletRight.lean), les deux classes de
+résidus non nulles modulo 3 sont regroupées sur Re(s) > 1. Pour Re(s) > 1/4,
+le théorème des accroissements finis donne la majoration
+
+$$
+\left|(3n+1)^{-s}-(3n+2)^{-s}\right|
+\le |s|(n+1)^{-5/4}.
+$$
+
+La série des différences converge localement uniformément. Son identification
+avec L par le principe d’identité donne, pour Re(s) ≥ 1/2, la borne
+|L(s,χ₃)| ≤ |s| ∑ₙ₌₀^∞ (n+1)^(−5/4). Cette étape ne suppose aucune
+convergence absolue de la série de Dirichlet initiale sur la droite critique.
+
+[`SelbergGammaBounds.lean`](../SelbergGammaBounds.lean) utilise l’intégrale
+d’Euler pour obtenir |Γ(z)| ≤ Γ(Re z) sur Re z > 0. Une borne sur [1/4,2]
+et la récurrence de Γ donnent une majoration exponentielle quadratique pour
+Re z ≥ 1/4. La formule de réflexion traite 1/Γ(z), en séparant le cas
+où le facteur réciproque est nul.
+
+Pour Re(s) ≤ 1/2, [`DirichletGrowth.lean`](../DirichletGrowth.lean) pose
+w = 1 − s̄ et z = (s+1)/2. Le facteur gamma en w est régulier et non nul,
+donc on peut diviser du côté droit. Les deux arguments (w+1)/2 et 1−z ont
+partie réelle au moins 1/4. Avec R = 1+|s|, `LevelThree.global_bound` obtient
+
+$$
+\exists C>0,\quad \forall s\in\mathbb C,\quad
+|L(s,\chi_3)|\le \exp(C(1+|s|)^2).
+$$
+
+Le théorème `testCharacter_finiteOrder` fournit `hgrowth` avec d = 2.
+L’exposant suffit à l’axiome. Il ne détermine pas l’ordre exact.
+
+## Vérification et périmètre
+
+Après avoir installé les dépendances indiquées dans le [README](../README.md),
+exécuter `bash tools/check.sh`. Le script construit le projet, recompile les
+dix modules en mode strict et vérifie [`tools/Audit.lean`](../tools/Audit.lean).
+Sept exemples testent les types des trois preuves et des quatre applications.
+L’audit parcourt les dépendances axiomatiques transitives de 155 déclarations
+et refuse tout axiome autre que `propext`, `Classical.choice` ou `Quot.sound`.
+
+Une relecture mathématique externe peut désormais se concentrer sur la
+correspondance entre les prédicats du dépôt et les conventions de l’article,
+en particulier le traitement des pôles et l’indice 0 des coefficients.
