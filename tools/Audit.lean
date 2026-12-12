@@ -1,4 +1,4 @@
-import SelbergUnconditional
+import SelbergPositiveRigidity
 import Lean.Util.CollectAxioms
 
 /-! # Regression checks for theorem statements and transitive axiom dependencies
@@ -31,6 +31,76 @@ example (σ : ℂ ≃+* ℂ) : act σ.toRingHom '' SelbergClass = SelbergClass �
 example (σ : ℂ ≃+* ℂ) : act σ.toRingHom '' ExtendedSelbergClass = ExtendedSelbergClass ↔
     σ.toRingHom = RingHom.id ℂ ∨ σ.toRingHom = starRingEnd ℂ :=
   extendedSelberg_stabilizer σ
+
+-- These checks use the positive-index definitions and never assume a(0) = 0.
+section PositiveTests
+open SelbergRigidity.Positive
+
+example (a : Coeff) (c : ℂ) :
+    (Function.update a 0 c ∈ SelbergClass ↔ a ∈ SelbergClass) ∧
+    (Function.update a 0 c ∈ ExtendedSelbergClass ↔ a ∈ ExtendedSelbergClass) :=
+  update_zero a c
+
+example (a : Coeff) : a ∈ SelbergClass ↔ (fun n : ℕ+ => a n.val) ∈ S :=
+  mem_selberg_iff a
+
+example (a : Coeff) : a ∈ ExtendedSelbergClass ↔ (fun n : ℕ+ => a n.val) ∈ Sharp :=
+  mem_extended_iff a
+
+example (a : Coeff) : (fun n : ℕ+ => a n.val) ∈ SharpAll ↔
+    a ∈ ExtendedSelbergClass ∨ ∀ n : ℕ, n ≠ 0 → a n = 0 :=
+  mem_sharpAll_iff a
+
+example : Quotient (samePositive SelbergClass) ≃ S := selbergQuotient
+example : Quotient (samePositive ExtendedSelbergClass) ≃ Sharp := extendedQuotient
+
+example : {a : Coeff // a ∈ SelbergClass ∧ a 0 = 0} ≃ S :=
+  normalizedEquiv mem_selberg_iff
+
+example : {a : Coeff // a ∈ ExtendedSelbergClass ∧ a 0 = 0} ≃ Sharp :=
+  normalizedEquiv mem_extended_iff
+
+example (a : Coeff) (s z : ℂ) :
+    HasSum (fun n : ℕ+ => a n.val / (n.val : ℂ) ^ s) z ↔ LSeriesHasSum a s z :=
+  hasSum_iff a s z
+
+example (F : ℂ → ℂ) (h : Continuation F) :
+    Completed F ↔ SelbergFunctionalEquation F := completed_iff h
+
+example (a : Coeff) (F : ℂ → ℂ) (h : Represents (fun n : ℕ+ => a n.val) F) :
+    SelbergEulerProduct a F ↔ Euler F := euler_iff h
+
+example : constantSeq 2 ∈ Sharp ∧ constantSeq 2 ∉ S := two_separates
+
+example (f : ℂ →+* ℂ) :
+    ((f = RingHom.id ℂ ∨ f = starRingEnd ℂ) ↔ Keeps f S) ∧
+    (Keeps f S ↔ CommonHalfPlane f S) ∧ (CommonHalfPlane f S ↔ TestHalfPlane f) :=
+  selberg_four f
+
+example (f : ℂ →+* ℂ) :
+    ((f = RingHom.id ℂ ∨ f = starRingEnd ℂ) ↔ Keeps f Sharp) ∧
+    (Keeps f Sharp ↔ CommonHalfPlane f Sharp) ∧ (CommonHalfPlane f Sharp ↔ TestHalfPlane f) :=
+  extended_four f
+
+example (f : ℂ →+* ℂ) :
+    ((f = RingHom.id ℂ ∨ f = starRingEnd ℂ) ↔ Keeps f SharpAll) ∧
+    (Keeps f SharpAll ↔ CommonHalfPlane f SharpAll) ∧
+    (CommonHalfPlane f SharpAll ↔ TestHalfPlane f) :=
+  extended_all_four f
+
+example (σ : ℂ ≃+* ℂ) : action σ.toRingHom '' S = S ↔
+    σ.toRingHom = RingHom.id ℂ ∨ σ.toRingHom = starRingEnd ℂ :=
+  Positive.selberg_stabilizer σ
+
+example (σ : ℂ ≃+* ℂ) : action σ.toRingHom '' Sharp = Sharp ↔
+    σ.toRingHom = RingHom.id ℂ ∨ σ.toRingHom = starRingEnd ℂ :=
+  Positive.extended_stabilizer σ
+
+example (σ : ℂ ≃+* ℂ) : action σ.toRingHom '' SharpAll = SharpAll ↔
+    σ.toRingHom = RingHom.id ℂ ∨ σ.toRingHom = starRingEnd ℂ :=
+  Positive.extended_all_stabilizer σ
+
+end PositiveTests
 
 open Lean Elab Command in
 run_cmd do
@@ -190,7 +260,87 @@ run_cmd do
     ``SelbergRigidity.selberg_four_conditions,
     ``SelbergRigidity.extendedSelberg_four_conditions,
     ``SelbergRigidity.selberg_stabilizer_unconditional,
-    ``SelbergRigidity.extendedSelberg_stabilizer]
+    ``SelbergRigidity.extendedSelberg_stabilizer,
+    ``SelbergRigidity.Positive.Supported,
+    ``SelbergRigidity.Positive.Supported.at_one,
+    ``SelbergRigidity.Positive.ConvergesRight,
+    ``SelbergRigidity.Positive.lt_re,
+    ``SelbergRigidity.Positive.finite_abscissa,
+    ``SelbergRigidity.Positive.analytic_right,
+    ``SelbergRigidity.Positive.RightIdentity,
+    ``SelbergRigidity.Positive.RightIdentity.normalization,
+    ``SelbergRigidity.Positive.RightIdentity.log_coeff,
+    ``SelbergRigidity.Positive.RightIdentity.prime_coeff,
+    ``SelbergRigidity.Positive.log_converges,
+    ``SelbergRigidity.Positive.extend_right_identity,
+    ``SelbergRigidity.Positive.Seq,
+    ``SelbergRigidity.Positive.restrict,
+    ``SelbergRigidity.Positive.extend,
+    ``SelbergRigidity.Positive.extend_zero,
+    ``SelbergRigidity.Positive.restrict_extend,
+    ``SelbergRigidity.Positive.restrict_eq_iff,
+    ``SelbergRigidity.Positive.extend_restrict,
+    ``SelbergRigidity.Positive.term,
+    ``SelbergRigidity.Positive.hasSum_iff,
+    ``SelbergRigidity.Positive.absConv_iff,
+    ``SelbergRigidity.Positive.series_eq,
+    ``SelbergRigidity.Positive.Continuation,
+    ``SelbergRigidity.Positive.Completed,
+    ``SelbergRigidity.Positive.factor_ne_zero,
+    ``SelbergRigidity.Positive.inverseFactor_entire,
+    ``SelbergRigidity.Positive.completed_iff,
+    ``SelbergRigidity.Positive.Represents,
+    ``SelbergRigidity.Positive.Core,
+    ``SelbergRigidity.Positive.Ramanujan,
+    ``SelbergRigidity.Positive.Euler,
+    ``SelbergRigidity.Positive.S,
+    ``SelbergRigidity.Positive.SharpAll,
+    ``SelbergRigidity.Positive.Sharp,
+    ``SelbergRigidity.Positive.represents_iff,
+    ``SelbergRigidity.Positive.nonzero_iff,
+    ``SelbergRigidity.Positive.core_iff,
+    ``SelbergRigidity.Positive.ramanujan_iff,
+    ``SelbergRigidity.Positive.euler_iff,
+    ``SelbergRigidity.Positive.mem_selberg_iff,
+    ``SelbergRigidity.Positive.mem_extended_iff,
+    ``SelbergRigidity.Positive.selberg_congr,
+    ``SelbergRigidity.Positive.extended_congr,
+    ``SelbergRigidity.Positive.update_zero,
+    ``SelbergRigidity.Positive.samePositive,
+    ``SelbergRigidity.Positive.quotientEquiv,
+    ``SelbergRigidity.Positive.selbergQuotient,
+    ``SelbergRigidity.Positive.extendedQuotient,
+    ``SelbergRigidity.Positive.splitEquiv,
+    ``SelbergRigidity.Positive.selbergSplit,
+    ``SelbergRigidity.Positive.extendedSplit,
+    ``SelbergRigidity.Positive.normalizedEquiv,
+    ``SelbergRigidity.Positive.represents_injective,
+    ``SelbergRigidity.Positive.constantSeq,
+    ``SelbergRigidity.Positive.trivialData,
+    ``SelbergRigidity.Positive.constant_core,
+    ``SelbergRigidity.Positive.zero_mem_sharpAll,
+    ``SelbergRigidity.Positive.sharpAll_eq,
+    ``SelbergRigidity.Positive.mem_sharpAll_iff,
+    ``SelbergRigidity.Positive.two_separates,
+    ``SelbergRigidity.Positive.strict_inclusion,
+    ``SelbergRigidity.Positive.action,
+    ``SelbergRigidity.Positive.restrict_act,
+    ``SelbergRigidity.Positive.act_extend,
+    ``SelbergRigidity.Positive.Keeps,
+    ``SelbergRigidity.Positive.CommonHalfPlane,
+    ``SelbergRigidity.Positive.TestHalfPlane,
+    ``SelbergRigidity.Positive.keeps_iff,
+    ``SelbergRigidity.Positive.common_iff,
+    ``SelbergRigidity.Positive.test_iff,
+    ``SelbergRigidity.Positive.keeps_sharpAll_iff,
+    ``SelbergRigidity.Positive.common_sharpAll_iff,
+    ``SelbergRigidity.Positive.selberg_four,
+    ``SelbergRigidity.Positive.extended_four,
+    ``SelbergRigidity.Positive.extended_all_four,
+    ``SelbergRigidity.Positive.stabilizer_of_keeps,
+    ``SelbergRigidity.Positive.selberg_stabilizer,
+    ``SelbergRigidity.Positive.extended_stabilizer,
+    ``SelbergRigidity.Positive.extended_all_stabilizer]
   -- Visit shared dependencies only once, using the traversal behind #print axioms.
   let env ← getEnv
   for decl in decls do
@@ -206,3 +356,11 @@ run_cmd do
 #print axioms SelbergRigidity.extendedSelberg_four_conditions
 #print axioms SelbergRigidity.selberg_stabilizer_unconditional
 #print axioms SelbergRigidity.extendedSelberg_stabilizer
+
+#print axioms SelbergRigidity.Positive.mem_selberg_iff
+#print axioms SelbergRigidity.Positive.mem_extended_iff
+#print axioms SelbergRigidity.Positive.selbergQuotient
+#print axioms SelbergRigidity.Positive.extendedQuotient
+#print axioms SelbergRigidity.Positive.extended_all_four
+#print axioms SelbergRigidity.Positive.selberg_stabilizer
+#print axioms SelbergRigidity.Positive.extended_all_stabilizer

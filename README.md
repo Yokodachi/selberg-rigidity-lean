@@ -17,6 +17,12 @@ Les quatre conditions expriment (a) le caractère standard du morphisme, (b) la 
 
 La preuve de (d) vers (a) utilise la sous-série aux puissances d’un premier, la convergence d’une série géométrique et l’argument complexe. Une borne uniforme sur l’image du cercle, appliquée aux puissances d’un point et de son inverse, impose la norme 1. Pour démontrer le lemme 3.2, on considère ensuite (x+i)/(x−i) pour x réel. Sa norme est 1. Les distances aux points i et −i montrent que l’image de x est réelle. L’unicité de l’endomorphisme de ℝ détermine alors les deux possibilités sur ℂ.
 
+## Pourquoi le coefficient d’indice zéro est libre
+
+[Les définitions sur ℕ+](SelbergPositive.lean) permettent de partir directement de la série du manuscrit. Dans l’espace de noms `SelbergRigidity.Positive`, `mem_selberg_iff` et `mem_extended_iff` prouvent les deux équivalences d’appartenance par restriction à $n\ge1$. Deux suites qui diffèrent seulement en zéro donnent la même série. Les équivalences `selbergQuotient` et `extendedQuotient` identifient chaque quotient à sa classe sur ℕ+.
+
+La preuve déduit $a_1=1$ et $b_p=a_p$ de [l’identité eulérienne](SelbergPositiveEuler.lean) et traite les points exceptionnels de l’équation fonctionnelle par prolongement. [La rigidité sur ℕ+](SelbergPositiveRigidity.lean) vaut pour les deux conventions de classe étendue, avec ou sans la série identiquement nulle. Le [guide de lecture](docs/SelbergBridge.md#équivalence-avec-les-séries-indexées-par-les-entiers-positifs) explique la distinction entre la série nulle et la coordonnée $a_0$.
+
 ## Portée
 
 | Passage de l’article | Ce que Lean vérifie dans ce dépôt |
@@ -46,14 +52,14 @@ Le [détail des preuves](docs/SelbergBridge.md) explique le passage d’une fami
 Avec Elan et Git installés, place-toi dans le dépôt et exécute les commandes suivantes. Le premier lancement utilise Internet pour le compilateur et les dépendances. Lean est fixé à la version 4.19.0 et le manifeste fixe les révisions de mathlib et de ses dépendances.
 
 ```sh
-lake exe cache get Mathlib.NumberTheory.PrimesCongruentOne Mathlib.NumberTheory.LSeries.DirichletContinuation Mathlib.NumberTheory.DirichletCharacter.Bounds Mathlib.Data.Real.CompleteField Mathlib.NumberTheory.MulChar.Lemmas Mathlib.Analysis.SpecialFunctions.Complex.LogBounds Mathlib.Analysis.Complex.LocallyUniformLimit
+lake exe cache get Mathlib.NumberTheory.PrimesCongruentOne Mathlib.NumberTheory.LSeries.DirichletContinuation Mathlib.NumberTheory.DirichletCharacter.Bounds Mathlib.Data.Real.CompleteField Mathlib.NumberTheory.MulChar.Lemmas Mathlib.Analysis.SpecialFunctions.Complex.LogBounds Mathlib.Analysis.Complex.LocallyUniformLimit Mathlib.NumberTheory.LSeries.Injectivity
 lake build
 lake env lean -DwarningAsError=true tools/Audit.lean
 ```
 
-Pour recompiler également chacun des dix modules avec les avertissements traités comme des erreurs, exécute `bash tools/check.sh` après téléchargement du cache. Ce script inclut la construction et l’audit.
+Pour recompiler également chacun des treize modules avec les avertissements traités comme des erreurs, exécute `bash tools/check.sh` après téléchargement du cache. Ce script inclut la construction et l’audit.
 
-[`tools/Audit.lean`](tools/Audit.lean) vérifie sept signatures et contrôle les dépendances transitives de 155 déclarations. Une dépendance axiomatique autre que `propext`, `Classical.choice` ou `Quot.sound` fait échouer le contrôle.
+[`tools/Audit.lean`](tools/Audit.lean) vérifie 25 signatures et contrôle les dépendances transitives de 235 déclarations. Une dépendance axiomatique autre que `propext`, `Classical.choice` ou `Quot.sound` fait échouer le contrôle.
 
 ## Rôle de FLARE
 

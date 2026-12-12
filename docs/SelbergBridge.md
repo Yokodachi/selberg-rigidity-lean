@@ -130,7 +130,7 @@ $$
 et b(n) = 0 ailleurs. L’injectivité de (p,j) ↦ p^(j+1) rend cette définition
 univoque. La borne |b(n)| ≤ 1 donne θ = 0 et la convergence absolue pour
 Re(s) > 1 avant tout échange de sommes. Le développement local de −log(1−z)
-est utilisé avec |z| ≤ 1/2. Le terme d’indice zéro de la série de mathlib est
+est utilisé avec |z| ≤ 1/2. Le terme d’indice zéro du développement de Taylor de mathlib est
 nul selon la convention de division de Lean. La preuve l’écarte explicitement,
 puis réindexe les termes restants et utilise le produit eulérien de mathlib.
 Le théorème `testCharacter_eulerProduct` spécialise `dirichlet_shift_euler` à χ₃.
@@ -170,15 +170,122 @@ $$
 Le théorème `testCharacter_finiteOrder` fournit `hgrowth` avec d = 2.
 L’exposant suffit à l’axiome. Il ne détermine pas l’ordre exact.
 
+## Équivalence avec les séries indexées par les entiers positifs
+
+Les déclarations de cette section appartiennent à `SelbergRigidity.Positive`.
+Elles comparent les définitions du dépôt avec une formulation du § 2 du
+[manuscrit de Sylvain Julien](https://www.academia.edu/182718657/COEFFICIENTWISE_GALOIS_ACTIONS_ON_THE_SELBERG_CLASS_RIGIDITY_FROM_VERTICAL_SHIFTS)
+dans laquelle les coefficients ordinaires et logarithmiques ont pour domaine
+`ℕ+`. Elles conservent la même définition de l’ordre fini.
+
+### Pourquoi le quotient apparaît
+
+Soit $r(a)=(a_n)_{n\ge 1}$. Pour toute valeur de $a_0$, le terme
+`LSeries.term a s 0` vaut zéro par définition. La réindexation par l’injection
+$\mathbb N_{>0}\hookrightarrow\mathbb N$ préserve la convergence absolue
+et la somme prescrite (`absConv_iff`, `hasSum_iff`). Inversement, l’égalité
+des sommes sur $\Re s>1$ détermine tous les coefficients positifs par
+unicité des séries de Dirichlet (`represents_injective`).
+
+Dans [SelbergPositive.lean](../SelbergPositive.lean), les définitions de
+`S`, `Sharp` et `SharpAll` quantifient directement sur des suites positives.
+Les deux équivalences d’appartenance sont
+
+$$
+a\in\mathrm{SelbergClass}\iff r(a)\in S,
+\qquad
+a\in\mathrm{ExtendedSelbergClass}\iff r(a)\in\mathrm{Sharp}.
+$$
+
+Les preuves s’appellent `mem_selberg_iff` et `mem_extended_iff`. Le théorème
+`update_zero` autorise le remplacement de $a_0$ par tout complexe.
+Pour chacune des deux paires de classes $(A,B)$ ci-dessus, on obtient
+
+$$
+A\simeq\mathbb C\times B,\qquad
+A/{\sim}\ \simeq B,\qquad
+\{a\in A:a_0=0\}\simeq B,
+\quad a\sim a'\iff \forall n\ge1,\ a_n=a'_n.
+$$
+
+Les applications sont données par `splitEquiv`, `quotientEquiv` et
+`normalizedEquiv`. L’inverse sur le quotient choisit le représentant de
+coordonnée initiale nulle. En particulier, la restriction seule n’est pas
+injective sur les suites non normalisées.
+
+### Équation fonctionnelle
+
+Sous l’hypothèse de continuation du dépôt, `completed_iff` établit
+l’équivalence entre l’équation complétée dans $0<\Re s<1$ et l’équation
+réciproque hors de $\{0,1\}$. Dans la bande, les deux facteurs gamma sont
+réguliers et non nuls. Écrivons $G(s)=(s-1)^m F(s)$ hors de 1 et
+$H=1/\gamma$, entière. Après élimination des dénominateurs, les deux
+membres de
+
+$$
+G(s)\overline{H(1-\bar s)}(-s)^m
+=\omega\,\overline{G(1-\bar s)} H(s)(s-1)^m
+$$
+
+sont entiers et coïncident dans la bande. Le principe d’identité donne
+l’égalité sur tout le plan. Hors de 0 et 1, on simplifie les puissances
+polynomiales, y compris aux zéros des facteurs gamma réciproques. On
+n’attribue aucune valeur finie à un pôle de la fonction complétée.
+
+### Normalisation et produit eulérien
+
+`Euler F` demande, pour un réel $T$, une série $B(s)$ absolument convergente
+sur $\Re s>T$ telle que $F=\exp B$ dans ce demi-plan. Les coefficients
+$b_n$ sont supportés sur les $p^k$ avec $k\ge 1$ et vérifient
+$|b_n|\le Cn^\theta$ pour un $\theta<1/2$. Cette formulation utilise
+un logarithme analytique sans imposer de branche principale.
+
+[SelbergPositiveEuler.lean](../SelbergPositiveEuler.lean) et `euler_iff`
+justifient les deux clauses supplémentaires du dépôt.
+
+1. Le support impose $b_1=0$. En faisant tendre $x$ réel vers $+\infty$,
+   on obtient $a_1=\exp(b_1)=1$ (`RightIdentity.normalization`).
+2. La dérivation de $F=\exp B$ donne $F'=FB'$. La convolution et l’unicité
+   des coefficients donnent
+   $a_n\log n=\sum_{de=n}a_d b_e\log e$. Pour $n=p$ premier, il vient
+   $b_p=a_p$ (`RightIdentity.prime_coeff`).
+3. La somme des termes premiers converge donc absolument sur $\Re s>1$.
+   Pour $\delta=\Re s-\theta>1/2$ et $k\ge0$, la contribution de
+   $p^{k+2}$ est au plus $C p^{-2\delta}2^{-k\delta}$, sommable en
+   $(p,k)$. Ainsi $B$ converge absolument sur $\Re s>1$ (`log_converges`).
+   Le principe d’identité étend $F=\exp B$ au même demi-plan
+   (`extend_right_identity`). La réciproque prend $T=1$.
+
+### Série nulle et rigidité
+
+Le § 2 décrit la classe étendue par convergence et axiomes (S1) et (S2).
+Si cette lecture admet la série nulle, la classe obtenue est exactement
+`SharpAll = insert 0 Sharp` (`sharpAll_eq`). La condition de non-nullité du
+dépôt exclut précisément cette série, quel que soit $a_0$. Par ailleurs,
+la constante 2, de facteur gamma de rang nul et de racine 1, appartient
+à `Sharp` et viole $a_1=1$ dans `S` (`two_separates`, `strict_inclusion`).
+
+[SelbergPositiveRigidity.lean](../SelbergPositiveRigidity.lean) démontre
+$r(f\circ a)=f\circ r(a)$ et transporte la préservation et les demi-plans
+communs. Un endomorphisme unitaire de $\mathbb C$ fixe zéro et est injectif.
+L’ajout de la série nulle ne change donc ni la préservation, ni la condition
+de convergence, ni le stabilisateur.
+
+| Classe sur ℕ+ | Quatre conditions | Stabilisateur |
+| --- | --- | --- |
+| Classique | `selberg_four` | `selberg_stabilizer` |
+| Étendue sans série nulle | `extended_four` | `extended_stabilizer` |
+| Étendue avec série nulle | `extended_all_four` | `extended_all_stabilizer` |
+
 ## Vérification et périmètre
 
 Après avoir installé les dépendances indiquées dans le [README](../README.md),
 exécuter `bash tools/check.sh`. Le script construit le projet, recompile les
-dix modules en mode strict et vérifie [`tools/Audit.lean`](../tools/Audit.lean).
-Sept exemples testent les types des trois preuves et des quatre applications.
-L’audit parcourt les dépendances axiomatiques transitives de 155 déclarations
-et refuse tout axiome autre que `propext`, `Classical.choice` ou `Quot.sound`.
+treize modules en mode strict et vérifie [`tools/Audit.lean`](../tools/Audit.lean).
+Les 25 exemples contrôlent les signatures, notamment les deux conventions pour
+la série nulle et les équivalences de quotient. L’audit parcourt les dépendances
+axiomatiques transitives de 235 déclarations et refuse tout axiome autre que
+`propext`, `Classical.choice` ou `Quot.sound`.
 
-Une relecture mathématique externe peut désormais se concentrer sur la
-correspondance entre les prédicats du dépôt et les conventions de l’article,
-en particulier le traitement des pôles et l’indice 0 des coefficients.
+Une relecture externe peut comparer les choix explicites de `Continuation`,
+`Completed` et `Euler` à la formulation du § 2 du manuscrit.

@@ -20,4 +20,7 @@ roots = [
   "SelbergGammaBounds",
   "DirichletGrowth",
   "SelbergUnconditional",
+  "SelbergPositiveEuler",
+  "SelbergPositive",
+  "SelbergPositiveRigidity",
 ]
