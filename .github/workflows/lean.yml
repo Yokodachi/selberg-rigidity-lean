@@ -1,0 +1,47 @@
+name: Lean CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean:
+    name: Build and audit Lean proofs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install Elan and use the repository toolchain
+        run: |
+          curl -fsSL --retry 3 https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/elan.tar.gz"
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP" elan-init
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+
+      - name: Fetch Mathlib cache for imported modules
+        run: >-
+          lake exe cache get
+          Mathlib.NumberTheory.PrimesCongruentOne
+          Mathlib.NumberTheory.LSeries.DirichletContinuation
+          Mathlib.NumberTheory.DirichletCharacter.Bounds
+          Mathlib.Data.Real.CompleteField
+          Mathlib.NumberTheory.MulChar.Lemmas
+          Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+          Mathlib.Analysis.Complex.LocallyUniformLimit
+          Mathlib.NumberTheory.LSeries.Injectivity
+
+      - name: Compile modules, reject warnings and audit axioms
+        run: bash tools/check.sh
